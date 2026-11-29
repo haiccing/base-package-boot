@@ -1,8 +1,8 @@
 {
   "package": "haiccing/base-package-boot",
-  "content": "3df2340514c836366c4ef36463a1f9882118b7aed71b08f5646511aa9d8a349e",
+  "content": "034ac39977efee597b8ccb9b2e12210945b7eaa2d3059d19b09ef8c5aff609cf",
   "bare": "v1.36.0",
-  "date": "2026-11-28T22:21:34.660Z",
+  "date": "2026-11-29T10:33:56.618Z",
   "set": "full",
   "ok": true,
   "units": [
@@ -79,8 +79,8 @@
         "total": 8
       },
       "asserts": {
-        "passed": 111,
-        "total": 111
+        "passed": 112,
+        "total": 112
       },
       "failures": []
     },
@@ -92,8 +92,8 @@
         "total": 9
       },
       "asserts": {
-        "passed": 57,
-        "total": 57
+        "passed": 65,
+        "total": 65
       },
       "failures": []
     },
@@ -114,12 +114,12 @@
       "unit": "/test/modules/pear-full-square/mrepo-base-request",
       "ok": true,
       "tests": {
-        "passed": 33,
-        "total": 33
+        "passed": 36,
+        "total": 36
       },
       "asserts": {
-        "passed": 325,
-        "total": 325
+        "passed": 343,
+        "total": 343
       },
       "failures": []
     },
@@ -183,8 +183,8 @@
         "total": 144
       },
       "asserts": {
-        "passed": 784,
-        "total": 784
+        "passed": 804,
+        "total": 804
       },
       "failures": []
     },
@@ -261,8 +261,8 @@
         "total": 34
       },
       "asserts": {
-        "passed": 172,
-        "total": 172
+        "passed": 176,
+        "total": 176
       },
       "failures": []
     },
