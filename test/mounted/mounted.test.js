@@ -26,27 +26,36 @@ const act = async (name, exec, form) => {
 }
 // Where a child at host is recorded: its node and its shortcut in main
 // (which mrepo, the link's key), what is local to this machine about it
-// in the links layer, by that key.
+// in the links layer's index, its link at its mount point, main/host.
 // Where it is placed: by its unique URI, under the work folder's mrepos/.
 const NODE = '/main/host/.node.json'
 const SHORTCUT = '/main/host/.shortcuts.json'
-const LOCAL = '/links/k-host.json'
 const LINKED = { [NODE]: Buffer.from('{}'), [SHORTCUT]: Buffer.from(JSON.stringify([{ mrepo: 'local/host', link: 'k-host' }])) }
+// the index, its link at main/host (with what is given), the registry link beside it
+const INDEX = '/links/1762732800000.json'
+const indexed = link => ({ [INDEX]: B({ topic: '/links', key: null, offset: 1762732800000, headers: { valueType: 'haiccing/base-package-runtime/link-index' }, value: { links: [{ mount: 'avro/registry/link', uri: 'local/avro-registry' }, ...(link ? [{ mount: 'main/host', key: 'k-host', uri: 'local/host', at: 'host', ...link }] : [])] } }) })
+// the parent's packages manifest, its store
+const manifest = store => ({ '/packages/manifest/1762732800000.json': B({ topic: '/packages/manifest', key: null, offset: 1762732800000, headers: { valueType: 'haiccing/base-package-boot/package-manifest' }, value: { packages: [], sources: [], store } }) })
+// an index record a write put: the links at main/
+const mainLinks = (files, path) => JSON.parse(files[path].toString()).value.links.filter(l => l.mount.startsWith('main/'))
 const abs = p => (p.startsWith('/') ? p : `/${p}`)
+const B = v => Buffer.from(JSON.stringify(v))
 
 // An execution as an action sees it: the parent's folder and unique URI,
 // its files by path (given relative or slash-led), its writes kept in order.
 function execution (dir, files = {}) {
   const writes = []
   const exec = {
-    runtime: { dir: join(dir, 'mrepos', 'boot'), uri: 'local/boot', work: dir },
+    // the runtime's internal handler for a variant, standing in: its writes kept
+    runtime: { dir: join(dir, 'mrepos', 'boot'), uri: 'local/boot', work: dir, variant: async (position, type) => { writes.push(['variant', position, type]) } },
     read: async uri => { if (!(abs(uri) in files)) throw new Error(`nothing at ${uri}`); return files[abs(uri)] },
     // the rest of an execution context, standing in: a file that may not
     // be there, the log (kept: entries), a step run as it is
     find: async function (p) { try { return await this.read(p) } catch { return null } },
     log: function (level, event, line) { if (typeof line !== 'string') throw new Error('not a log entry: a line'); (this.entries ??= []).push({ level, event, line }) },
     step: async function (event, line, fn, level = 'verbose') { const r = await fn(); (this.entries ??= []).push({ level, event, line: typeof line === 'function' ? line(r) : line }); return r },
-    select: async uri => Object.keys(files).filter(p => p === abs(uri) || p.startsWith(abs(uri) + '/')).map(p => [p, {}]),
+    // (a topic's records by its /*: the files directly in it)
+    select: async uri => Object.keys(files).filter(p => abs(uri).endsWith('/*') ? p.startsWith(abs(uri).slice(0, -1)) && !p.slice(abs(uri).length - 1).includes('/') : p === abs(uri) || p.startsWith(abs(uri) + '/')).map(p => [p, {}]),
     put: (uri, bytes) => { writes.push(['put', abs(uri)]); files[abs(uri)] = Buffer.from(bytes) },
     remove: uri => { writes.push(['remove', abs(uri)]); delete files[abs(uri)] },
     commit: async () => { writes.push(['commit']) },
@@ -54,7 +63,6 @@ function execution (dir, files = {}) {
   return { exec, writes, files }
 }
 const within = async fn => { const dir = mkdtempSync(join(tmpdir(), 'boot-mounted-')); try { return await fn(dir) } finally { rmSync(dir, { recursive: true, force: true }) } }
-const B = v => Buffer.from(JSON.stringify(v))
 
 test('what it provides: one protocol, boot, its config and its actions', (t) => {
   t.alike(Object.keys(mounted.protocols), ['boot'], 'the package provides the boot protocol, and no other')
@@ -81,7 +89,7 @@ test('its config, value by value: each action at any position below main, a targ
 
 test('its config in effect: a request checked: the target, the argument, the URI', (t) => {
   const protocols = mounted.protocols
-  const data = { service: null, protocols, active: { boot: protocols.boot } }
+  const data = { service: null, protocols }
   const ask = (action, uri, args) => check({ protocol: 'boot', action, uri: seg(uri), args }, data)
   t.is(ask('deploy', 'main/host', ['base-component-haicc']), null, 'deploy a child from a package: allowed')
   t.is(ask('deploy', 'main', ['base-component-haicc']), 'missing argument: target', 'no target: the mrepo itself is not deployed')
@@ -91,12 +99,12 @@ test('its config in effect: a request checked: the target, the argument, the URI
   t.is(ask('teardown', 'main'), 'missing argument: target', 'teardown of the mrepo itself: no')
   t.is(ask('deploy', 'main/swarms/swarm-1/peer-1', ['p']), null, 'deeper below main: offered')
   t.is(ask('teardown', 'main/swarms/swarm-1/peer-1'), null, 'and torn down there')
-  t.is(check({ protocol: 'boot', action: 'deploy', uri: ['main', 'host'], args: ['p'] }, { ...data, active: {} }), 'not now: boot deploy (boot is not active)', 'not activated: refused')
+  t.is(check({ protocol: 'boot', action: 'deploy', uri: ['main', 'host'], args: ['p'] }, data), null, 'nothing of activation: no gate for now')
 })
 
 test('deploy: each refusal, before anything is built', async (t) => {
   await within(async dir => {
-    const store = { '/packages/manifest.json': B({ store: join(dir, 'store'), sources: [] }) }
+    const store = manifest(join(dir, 'store'))
     const form = (uri, ...args) => ({ uri: seg(uri), args })
     await t.exception(act('deploy', execution(dir, store).exec, form('main', 'haiccing/p')), /missing argument: target/, 'the mrepo itself')
     await t.exception(act('deploy', execution(dir, store).exec, form('.', 'haiccing/p')), /missing argument: target/, 'nor its root')
@@ -108,7 +116,7 @@ test('deploy: each refusal, before anything is built', async (t) => {
     await t.exception(act('deploy', execution(dir, { ...store, ...LINKED }).exec, form('main/host/peer-1', 'haiccing/p')), /host is a shortcut: a URI does not run through it/, 'below a shortcut: another mrepo\'s position')
     await t.exception(act('deploy', execution(dir, store).exec, form('host', 'haiccing/p')), /not a position in main: host \(main\/<name>\)/, 'not in main: from the root the layer comes first')
     await t.exception(act('deploy', execution(dir, { ...store, ...LINKED }).exec, form('main/host', 'haiccing/p')), /deployed already: host/, 'a child linked there already, from another package (here none recorded): refused')
-    const again = execution(dir, { ...store, ...LINKED, [LOCAL]: B({ package: 'haiccing/p' }) })
+    const again = execution(dir, { ...store, ...LINKED, ...indexed({ package: 'haiccing/p' }) })
     t.is(await act('deploy', again.exec, form('main/host', 'haiccing/p')), 'host is deployed already, as local/host, from haiccing/p: nothing done.', 'from the same package: a repeat, allowed, nothing done, said')
     t.alike(again.writes, [], 'nothing written')
     await t.exception(act('deploy', execution(dir, { ...store, '/main/host/data.json': B({}) }).exec, form('main/host', 'haiccing/p')), /host exists locally: the boot protocol cannot target it/, 'data in main at that position: not a target')
@@ -117,11 +125,14 @@ test('deploy: each refusal, before anything is built', async (t) => {
     await t.exception(act('deploy', execution(dir, store).exec, form('main/host')), /missing argument: package/, 'no package')
     await t.exception(act('deploy', execution(dir, store).exec, form('main/host', 'p')), /not fully qualified: p \(<org>\/<package>\)/, 'a package without its organisation: none assumed')
     await t.exception(act('deploy', execution(dir, {}).exec, form('main/host', 'haiccing/p')), /no store: the mrepo's packages manifest names none/, 'a parent that names no store')
-    const last = execution(dir, { '/packages/manifest.json': B({ store: join(dir, 'store'), sources: [] }) })
+    const last = execution(dir, { ...manifest(join(dir, 'store')), ...indexed(null) })
     await t.exception(act('deploy', last.exec, form('main/host', 'haiccing/no-such-package')), 'a package that is in no source: refused')
-    const paths = op => [...new Set(last.writes.filter(w => w[0] === op).map(w => w[1]))].sort()
-    t.alike([paths('put').length, paths('remove')], [3, paths('put')], 'linked first (its node, its shortcut, its link\'s record), then undone: each removed again')
-    t.alike([Object.keys(last.files).filter(p => p.startsWith('/main/') || p.startsWith('/links/')), existsSync(join(dir, 'mrepos', 'local', 'host'))], [[], false], 'a refusal leaves nothing: no link, no folder')
+    const puts = last.writes.filter(w => w[0] === 'put').map(w => w[1])
+    t.alike([puts.filter(p => p.startsWith('/main/')).sort(), last.writes.filter(w => w[0] === 'remove').map(w => w[1]).sort()], [[NODE, SHORTCUT], [NODE, SHORTCUT]], 'linked first (its node, its shortcut), then undone: each removed again')
+    const records = puts.filter(p => p.startsWith('/links/'))
+    t.alike([records.length, mainLinks(last.files, records[0]).map(l => l.mount), mainLinks(last.files, records.at(-1))], [2, ['main/host'], []], 'its link in the index (a record), then out again (another, after it)')
+    t.alike(last.writes.filter(w => w[0] === 'variant'), [['variant', 'main/host', 'haiccing/base-package-runtime/link'], ['variant', 'main/host', null]], 'its variant at its mount point, by the runtime\'s internal handler, then removed')
+    t.absent(existsSync(join(dir, 'mrepos', 'local', 'host')), 'a refusal leaves nothing: no folder')
   })
 })
 
@@ -130,10 +141,11 @@ test('teardown: a child without a runtime, its folder and its shortcut removed; 
     const folder = join(dir, 'mrepos', 'local', 'host')
     mkdirSync(folder, { recursive: true })
     writeFileSync(join(folder, 'kept.txt'), 'x')
-    const { exec, writes, files } = execution(dir, { ...LINKED, [LOCAL]: B({ package: 'haiccing/p' }) })
+    const { exec, writes, files } = execution(dir, { ...LINKED, ...indexed({ package: 'haiccing/p' }) })
     t.is(await act('teardown', exec, { uri: ['main', 'host'] }), 'Torn down host (local/host): no runtime of it running, its folder removed, its link out.', 'what it says it did')
     t.absent(existsSync(folder), 'its folder, where it was placed by its unique URI: removed')
-    t.alike([writes, Object.keys(files)], [[['remove', SHORTCUT], ['remove', NODE], ['remove', LOCAL]], []], 'its shortcut and its node out of main, its link\'s record out of the links layer')
+    const rec = writes.find(w => w[0] === 'put')?.[1]
+    t.alike([writes.filter(w => w[0] !== 'put'), mainLinks(files, rec), JSON.parse(files[rec].toString()).value.links.map(l => l.mount)], [[['remove', SHORTCUT], ['remove', NODE], ['variant', 'main/host', null]], [], ['avro/registry/link']], 'its shortcut and its node out of main, its variant removed, its link out of the index (a new record), the registry link kept')
     t.is(await act('teardown', exec, { uri: ['main', 'host'] }), 'host is not deployed: nothing torn down.', 'torn down already: a repeat, allowed, nothing done')
     t.ok(exec.entries.some(e => e.level === 'warn' && e.event === 'not deployed'), 'a warning: not deployed')
     await t.exception(act('teardown', execution(dir, { '/main/data/x.json': B({}) }).exec, { uri: ['main', 'data'] }), /data exists locally: the boot protocol cannot target it/, 'data in main there: not a child')
@@ -144,9 +156,9 @@ test('teardown: a child without a runtime, its folder and its shortcut removed; 
 test('redeploy: teardown first; what is not deployed and no package: refused; the package it was deployed from, by default', async (t) => {
   await within(async dir => {
     await t.exception(act('redeploy', execution(dir).exec, { uri: ['main', 'host'] }), /missing argument: package/, 'nothing deployed and no package given: nothing to deploy from')
-    const { exec, writes } = execution(dir, { ...LINKED, [LOCAL]: B({ package: 'haiccing/gone-package' }), '/packages/manifest.json': B({ store: join(dir, 'store'), sources: [] }) })
+    const { exec, writes } = execution(dir, { ...LINKED, ...indexed({ package: 'haiccing/gone-package' }), ...manifest(join(dir, 'store')) })
     await t.exception(act('redeploy', exec, { uri: ['main', 'host'], args: [] }), 'no package given: the one it was deployed from, here in no source: the deploy refused')
-    t.alike(writes.slice(0, 4), [['remove', SHORTCUT], ['remove', NODE], ['remove', LOCAL], ['commit']], 'torn down first, and that committed in the execution, before the deploy is tried')
+    t.alike(writes.slice(0, 5).map(w => w.slice(0, 2)), [['remove', SHORTCUT], ['remove', NODE], ['put', writes[2][1]], ['variant', 'main/host'], ['commit']], 'torn down first (its link out of the index, its variant removed), and that committed in the execution, before the deploy is tried')
   })
 })
 

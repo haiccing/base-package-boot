@@ -14,7 +14,7 @@ standing for the parent's.
   below `main`, a target needed; `deploy` with its package required,
   `redeploy` with it optional, `teardown` with none; no state of its own.
 - **Its config in effect**: a request checked: no target, no package,
-  not activated, each refused as it should be; a deeper position
+  each refused as it should be; nothing of activation; a deeper position
   allowed.
 - **`deploy`**: each refusal, before anything is built: the mrepo itself,
   not a name, a position whose node above is not there, the swarm
@@ -22,9 +22,12 @@ standing for the parent's.
   package, data in `main` at that position, a folder in the way, no
   package, no store, a package in no source. From the same package: a
   repeat, nothing written. A refusal after its link was written (linked
-  first) removes it again: nothing left, no folder.
+  first: its node, its shortcut, its link in the index, its variant by
+  the runtime's internal handler) removes it again: its link out of the
+  index (a record after), its variant removed, no folder.
 - **`teardown`**: a child without a runtime: its folder, its node, its
-  shortcut and what was local about it removed; again, not deployed: a
+  shortcut, its variant removed, its link out of the index (a new
+  record, the registry link kept); again, not deployed: a
   repeat, a warning; data in `main` there, the mrepo itself, refused.
 - **`redeploy`**: torn down first and that committed, then the deploy,
   from the package it was deployed from when none is given; nothing

@@ -1,0 +1,38 @@
+{
+  "type": "record",
+  "name": "haiccing.basePackageBoot.packageManifest",
+  "doc": "The manifest of the packages placed in an mrepo, the value of its packages layer's one topic (/packages/manifest): its packages in deploy order, the sources they came from, the store they are linked from. The boot package's type (its deploy writes it; the runtime reads it: a type is the package's whose concern its content is). Appended by place at each deploy and each boot. Each field's reader named in its doc",
+  "fields": [
+    {
+      "name": "packages",
+      "type": {
+        "type": "array",
+        "items": {
+          "type": "record",
+          "name": "haiccing.basePackageBoot.placedPackage",
+          "doc": "A package placed: its name, its bundle's hash and id, its entry points, its addons",
+          "fields": [
+            { "name": "name", "type": "string", "doc": "the package, <org>/<package>. Read by the runtime's protocolsOf, runtime/run, the boot's origin, info/extract, haicc/mrepos (the last, the package that defines the mrepo), the boot program on a second boot (its list)" },
+            { "name": "sha256", "type": "string", "doc": "its bundle's hash, as its source's manifest gives it. Read by the in-situ tests (runtime/run's situ: the bundle linked the one it names)" },
+            { "name": "id", "type": ["null", "string"], "default": null, "doc": "its bundle's id, as its source's manifest gives it. Read by nothing yet" },
+            { "name": "entries", "type": { "type": "array", "items": "string" }, "default": [], "doc": "its entry points (protocol, run, ...). Read by the runtime's protocolsOf (a package with a protocol entry)" },
+            { "name": "addons", "type": { "type": "array", "items": "string" }, "default": [], "doc": "its native addons, by hash, linked beside it. Read by nothing yet (place links them as it writes the manifest)" }
+          ]
+        }
+      },
+      "doc": "the packages placed, in deploy order, the last the package that defines the mrepo"
+    },
+    {
+      "name": "sources",
+      "type": { "type": "array", "items": "string" },
+      "default": [],
+      "doc": "the sources the packages came from, in order, folder:<path>. Read by the boot's origin (a child's deploy), the schema registry's sources, runtime/run's situ"
+    },
+    {
+      "name": "store",
+      "type": ["null", "string"],
+      "default": null,
+      "doc": "the work folder's package store the bundles are linked from. Read by the boot's origin, info/extract (a list that documents the store)"
+    }
+  ]
+}
