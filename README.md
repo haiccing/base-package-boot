@@ -5,8 +5,9 @@ The boot protocol: it deploys, tears down and redeploys the mrepos linked in an 
 An mrepo that links it can deploy others. A deployed mrepo is built from
 a target package's list, placed by its unique URI beside the others
 (`<work>/mrepos/local/host`), gets its own runtime, is linked at its
-position by a shortcut, and its link is recorded in this mrepo's `links`
-layer, which the package brings. The first mrepo of a host, the boot
+position by a shortcut, and its link is recorded in this mrepo's
+`links` layer's index; the packages it is made of in its packages
+manifest (`package-manifest`, this package's type). The first mrepo of a host, the boot
 mrepo, is put in place by `haiccing/base-component-boot`, which links
 this package.
 
@@ -16,7 +17,7 @@ this package.
 - [teardown](modules/pear-full-square/mrepo-base-boot/external/teardown/)
 - [redeploy](modules/pear-full-square/mrepo-base-boot/external/redeploy/)
 - [howto](howto/)
-- [mrepo](mrepo/)
+- [types](types/)
 - [test](test/)
 - [test-reports](test-reports/)
 - [modules](modules/)
@@ -33,10 +34,9 @@ deployed or torn down.
 | `teardown` | the same | none |
 | `redeploy` | as `deploy` | the package, optional: the one it was deployed from |
 
-`--flags container` on a deploy, a routing directive: the child deployed
-into a Docker container, on the container's own haicc install, which runs
-it; this mrepo links it and forwards to it. Its teardown and redeploy go
-to the container's platform by its link's record.
+A deploy into a Docker container, on the container's own haicc install
+(a pair, `--flags container`), is not here now: it comes back with the
+container package, when it is brought over.
 
 What a position means its documents say, not this config: the nearest
 node above it whose document names a namespace's kind makes the child's
@@ -55,4 +55,8 @@ stops every runtime of the install.
 - `protocol.js`: the `boot` protocol, its config and its actions, from
   `mrepo-base-boot`.
 - `main.js`: the dispatcher, the bundle's main, generated.
-- `mrepo/`: its part of an mrepo's structure, the `links` layer.
+- `types/`: `package-manifest`, the manifest of the packages placed in
+  an mrepo, written by its deploy (`place`), checked in its `types`
+  test.
+- No structure of its own: the `links` layer is the runtime package's
+  (moved there with its index: links are in every mrepo).
