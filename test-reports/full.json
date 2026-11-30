@@ -1,8 +1,8 @@
 {
   "package": "haiccing/base-package-boot",
-  "content": "8e1815d69ddd59bf72301dbaecec9aec4e438ea501e3d860a3b932125f2bfa30",
+  "content": "34dc9b04629d8090f584473234193e1e850a39aa25ffbb368c6a0c61c7656a53",
   "bare": "v1.36.0",
-  "date": "2026-11-29T23:54:57.239Z",
+  "date": "2026-11-30T09:29:03.387Z",
   "set": "full",
   "ok": true,
   "units": [
@@ -79,8 +79,8 @@
         "total": 8
       },
       "asserts": {
-        "passed": 112,
-        "total": 112
+        "passed": 113,
+        "total": 113
       },
       "failures": []
     },
@@ -114,12 +114,12 @@
       "unit": "/test/modules/pear-full-square/mrepo-base-request",
       "ok": true,
       "tests": {
-        "passed": 37,
-        "total": 37
+        "passed": 38,
+        "total": 38
       },
       "asserts": {
-        "passed": 355,
-        "total": 355
+        "passed": 369,
+        "total": 369
       },
       "failures": []
     },
@@ -127,12 +127,12 @@
       "unit": "/test/modules/pear-full-square/mrepo-base-runtime",
       "ok": true,
       "tests": {
-        "passed": 11,
-        "total": 11
+        "passed": 12,
+        "total": 12
       },
       "asserts": {
-        "passed": 65,
-        "total": 65
+        "passed": 67,
+        "total": 67
       },
       "failures": []
     },
@@ -144,8 +144,8 @@
         "total": 9
       },
       "asserts": {
-        "passed": 98,
-        "total": 98
+        "passed": 97,
+        "total": 97
       },
       "failures": []
     },
@@ -153,12 +153,12 @@
       "unit": "/test/modules/pear-full-square/mycelium-avro",
       "ok": true,
       "tests": {
-        "passed": 9,
-        "total": 9
+        "passed": 11,
+        "total": 11
       },
       "asserts": {
-        "passed": 73,
-        "total": 73
+        "passed": 86,
+        "total": 86
       },
       "failures": []
     },
@@ -300,8 +300,8 @@
         "total": 28
       },
       "asserts": {
-        "passed": 101,
-        "total": 101
+        "passed": 106,
+        "total": 106
       },
       "failures": []
     }
