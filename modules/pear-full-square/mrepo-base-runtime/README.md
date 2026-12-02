@@ -81,11 +81,13 @@ mrepo's own packages: `bare
   registry through its link (`ctx.requestTypes`,
   `internal/request-type`), its answer read by a fixed reader
   (`schemaRead`).
-- **The variant at a position, an internal handler** (`ctx.variant`,
-  `internal/variant`): written into the mrepo's `avro` layer by the
-  runtime, `avro/variants/<position>.json`, `{ type }`; removed by a
-  null type. The `avro` layer is closed to requests: a deploy's link at
-  its mount point calls it (`exec.runtime.variant`, `base-docs-package`,
+- **A link's structure at its position, an internal handler**
+  (`ctx.link`, `internal/link`): written into the mrepo's `avro` layer
+  by the runtime in one commit, the variant naming `link`
+  (`avro/variants/<position>.json`, `{ type }`) and the shortcut beside
+  it (`avro/shortcuts/<position>.json`, `{ mrepo }`); both removed by a
+  null `mrepo`. The `avro` layer is closed to requests: a deploy's link
+  at its mount point calls it (`exec.runtime.link`, `base-docs-package`,
   `mrepo`, "The request realm is external facing").
 - Its unique URI, `<swarm>/<peer>`, a path, read from its identity
   topic's latest record (`/runtime/identity`, written at deploy) as it
@@ -151,6 +153,14 @@ mrepo's own packages: `bare
   a slow look, the net for an event missed (`idle`, 2 s). A folder that
   cannot be watched, and a `git` repository, whose inbox is a layer
   written by others, are looked at as before, every `every` (200 ms).
+- **The XPath log committed at checkpoints**: the execution writes an
+  action's completed `XPathRequest`s into the `xpath/log` folder, no
+  commit (`mrepo-base-execute`, "The physical log"); a pass commits the
+  folder's new records apart from any request, when nothing else moved
+  and at least every so many passes while it is busy (`checkpoint`), on
+  the `filesystem` storage, where the layer is there. Its storage is in
+  its context (`ctx.storage`), so the execution writes none where no
+  checkpoint runs.
 - **A pass that runs on is said**: one still running after a minute is
   reported once, on stderr and in the mrepo's folder,
   `runtime-stall.json`: the step it is at (`heads`, `back`, `post`, `intake`,
@@ -184,4 +194,4 @@ mrepo's own packages: `bare
 
 ## Tests
 
-- `brittle-bare test/*.test.js` (Bare installed): the runtime from the command line (its version, a bad call); a package's program placed, started, stopped, its config laid; the types an mrepo holds, from its avro layer; a type requested of a registry stood in for, and through a real pass; the registry's answer read by its fixed reader; each test by its name in [test/](test/).
+- `brittle-bare test/*.test.js` (Bare installed): the runtime from the command line (its version, a bad call); a package's program placed, started, stopped, its config laid; the types an mrepo holds, from its avro layer; a type requested of a registry stood in for, and through a real pass; the registry's answer read by its fixed reader; the XPath log, an action's XPathRequests in its folder, in the layer after a checkpoint (called by the test, as a pass calls it); each test by its name in [test/](test/).
