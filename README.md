@@ -43,7 +43,7 @@ node above it whose kind is a namespace's, the type its variant names in
 the `avro` layer, makes the child's unique URI the path from there down:
 `haiccing/base-package-swarm/swarm`, that swarm's peer
 (`<swarm>/<name>`); `haiccing/base-package-howto/howtos`, the path below it
-(`haiccing/base-package-crud/howto/query/boot`); none, it is in its
+(`haiccing/base-package-crud/howto/notes/boot`); none, it is in its
 parent's namespace (`local/host`). No unique URI is a prefix of
 another's: a deploy that would make one is refused. A node's kind is the
 type of its structure, its variant. A deploy keeps its child's position

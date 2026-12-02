@@ -130,7 +130,7 @@ test('deploy: each refusal, before anything is built', async (t) => {
     await t.exception(act('deploy', execution(dir, store).exec, form('.', 'haiccing/p')), /missing argument: target/, 'nor its root')
     await t.exception(act('deploy', execution(dir, store).exec, form('main/Host', 'haiccing/p')), /not canonical: Host \(host\)/, 'a URI that is not canonical')
     await t.exception(act('deploy', execution(dir, store).exec, form('main/1host', 'haiccing/p')), /not a position for an mrepo: 1host \(names of lowercase letters, digits, hyphens\)/, 'not a name: lowercase letters, digits, hyphens, a letter first')
-    await t.exception(act('deploy', execution(dir, store).exec, form('main/swarms/swarm-1/peer-1', 'haiccing/p')), /no node there: swarms\/swarm-1 \(crud\/create swarms\/swarm-1\)/, 'deeper: the node above it is there first')
+    await t.exception(act('deploy', execution(dir, store).exec, form('main/swarms/swarm-1/peer-1', 'haiccing/p')), /no node there: swarms\/swarm-1$/, 'deeper: the node above it is there first')
     const swarm = { '/main/swarms/.keep': Buffer.alloc(0), '/main/swarms/local/.keep': Buffer.alloc(0), '/avro/variants/main/swarms/local.json': B({ type: 'haiccing/base-package-swarm/swarm' }) }
     await t.exception(act('deploy', execution(dir, { ...store, ...swarm }).exec, form('main/swarms/local/peer-1', 'haiccing/p')), /not a swarm: local/, 'local: the swarm of what is in none, no swarm\'s name')
     await t.exception(act('deploy', execution(dir, { ...store, ...LINKED }).exec, form('main/host/peer-1', 'haiccing/p')), /host is a shortcut: a URI does not run through it/, 'below a shortcut: another mrepo\'s position')
