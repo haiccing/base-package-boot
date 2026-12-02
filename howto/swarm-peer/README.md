@@ -6,9 +6,9 @@ A child is in its parent's swarm (`local`), unless a node above it is a
 swarm, its kind the variant at its position naming
 `haiccing/base-package-swarm/swarm`: then it is that swarm's peer, its
 unique URI `<swarm>/<name>`, by the swarm node's name. The swarm's node
-is made first (its steps make its kind with `crud/create`, which writes
-it in the node's document as before: not run until crud is brought
-over, `base-docs-hdlc`, `known-issues`).
+is made first (its steps make it with `crud/create`, which adds a
+record to a topic and makes no node: not run until the swarm package
+writes a swarm's kind, `base-docs-hdlc`, `known-issues`).
 
 ## Steps
 
