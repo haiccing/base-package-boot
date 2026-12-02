@@ -22,11 +22,13 @@ standing for the parent's.
   package, data in `main` at that position, a folder in the way, no
   package, no store, a package in no source. From the same package: a
   repeat, nothing written. A refusal after its link was written (linked
-  first: its node, its shortcut, its link in the index, its variant by
-  the runtime's internal handler) removes it again: its link out of the
-  index (a record after), its variant removed, no folder.
-- **`teardown`**: a child without a runtime: its folder, its node, its
-  shortcut, its variant removed, its link out of the index (a new
+  first: its folder (`.keep`), its link in the index, its variant and its shortcut
+  by the runtime's internal handler) removes it again: its link out of
+  the index (a record after), its variant and its shortcut removed, no
+  folder. What is at the position read through `exec.xpath` (the real
+  query, logically).
+- **`teardown`**: a child without a runtime: its folder, its `.keep`, its
+  variant and its shortcut removed, its link out of the index (a new
   record, the registry link kept); again, not deployed: a
   repeat, a warning; data in `main` there, the mrepo itself, refused.
 - **`redeploy`**: torn down first and that committed, then the deploy,

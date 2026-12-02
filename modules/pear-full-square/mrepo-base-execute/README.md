@@ -137,7 +137,7 @@ mrepo's root (`runtime/hooks/<offset>.json`) or slash-led, the same.
 
 ## Tests
 
-- `brittle-bare test/*.test.js` (Bare installed): a request executed: its branches and their squash, returned done or failed, what it changed and its metrics, its log; refused as it executes; a command run in it; sent on and returned with the answer back through the inbox; a job waited for; one subrequest a request at a time; `executed`, `failed`; each test by its name in [test/](test/).
+- `brittle-bare test/*.test.js` (Bare installed): a request executed: its branches and their squash, returned done or failed, what it changed and its metrics, its log; refused as it executes; a command run in it; sent on and returned with the answer back through the inbox; a job waited for; one subrequest a request at a time; `exec.xpath` and its XPathRequests kept in the XPath log; `executed`, `failed`; each test by its name in [test/](test/).
 
 ## The context
 
@@ -145,12 +145,19 @@ The action's context (`exec`): `read`, `select` (overlaid: a target read
 from its execution branch), `find` (as `read`, for a file that may not be
 there: `null` then; anything else that goes wrong is thrown), `node`,
 `children`, `bytes` (the tree itself, for a query: the one node at a plain
-URI as the execution sees it, a node's children, a file's content), `put`,
+URI as the execution sees it, a node's children, a file's content),
+`xpath(uri, { ascending })` (a URI resolved by the runtime's XPath,
+`mrepo-base-xpath`'s `query` read logically, a topic's slices as the
+request's `batch` flag says: its `XPathRequest`, awaited,
+the URI as a form holds it, its layer first; made for each context, a
+command run inside logging under its own action; each kept as its
+request ends, below), `put`,
 `remove` (collected), `runtime` (the
 runtime's context, read only: its name, its work folder, its directory;
-and its internal handlers: `variant(position, type)`, the variant at a
-position written into the `avro` layer, closed to requests, `type` null
-removing it: a deploy's link at its mount point). Two
+and its internal handlers: `link(position, mrepo)`, a link's structure
+at a position (the variant naming `link` and its shortcut) written into
+the `avro` layer, closed to requests, `mrepo` null removing it: a
+deploy's link at its mount point). Two
 contexts:
 local, the action's: `commit()` (the writes so far committed to the
 execution branches; later reads see them), `discard()` (the uncommitted writes
@@ -196,6 +203,15 @@ not said in a line beside it.
   sent on (`exec.forward`) takes the flags in force with it, in its
   line; the entries of the request it became are that request's own,
   there.
-- **The physical log** (`xpath/log`): not written for now: a step's
-  line holds no query to keep; back when xpath is brought to the
-  request.
+- **The physical log** (`xpath/log`): each `XPathRequest` the request
+  made through `exec.xpath`, completed as the request ends (done,
+  failed or waiting), before its own record is made: a record each
+  (`xpathRecordOf`: its history, the request that made it, `{ mrepo,
+  offset, number }`, its command; its type
+  `haiccing/base-package-runtime/xpath-request`), written as a file into
+  `<dir>/xpath/log/` (the streaming folder's `create`), no commit; the
+  runtime's checkpoint commits them. Its reads of the `xpath` layers are
+  not kept; none where it has no folder, or with `git` storage (no
+  checkpoint there); one that cannot be written said in its log
+  (`warn`, `xpath.log`), the request as it was. Each physical query is
+  in the request's own log too (`batch`, at `verbose`).

@@ -38,14 +38,16 @@ A deploy into a Docker container, on the container's own haicc install
 (a pair, `--flags container`), is not here now: it comes back with the
 container package, when it is brought over.
 
-What a position means its documents say, not this config: the nearest
-node above it whose document names a namespace's kind makes the child's
-unique URI the path from there down: `{"kind":"swarm"}`, that swarm's
-peer (`<swarm>/<name>`); `{"kind":"howtos"}`, the path below it
+What a position means its structure says, not this config: the nearest
+node above it whose kind is a namespace's, the type its variant names in
+the `avro` layer, makes the child's unique URI the path from there down:
+`haiccing/base-package-swarm/swarm`, that swarm's peer
+(`<swarm>/<name>`); `haiccing/base-package-howto/howtos`, the path below it
 (`haiccing/base-package-crud/howto/query/boot`); none, it is in its
 parent's namespace (`local/host`). No unique URI is a prefix of
-another's: a deploy that would make one is refused. `kind` names the type of a node's data structure; a
-schema's name, later. The node above it is there first; a position below a
+another's: a deploy that would make one is refused. A node's kind is the
+type of its structure, its variant. A deploy keeps its child's position
+in `main` by its folder, an empty `.keep`. The node above it is there first; a position below a
 shortcut is another mrepo's, refused. A child's own children
 are not torn down with it: only the machine's `haicc boot/teardown`
 stops every runtime of the install.
