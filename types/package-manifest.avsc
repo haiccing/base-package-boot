@@ -26,13 +26,13 @@
       "name": "sources",
       "type": { "type": "array", "items": "string" },
       "default": [],
-      "doc": "the sources the packages came from, in order, folder:<path>. Read by the boot's origin (a child's deploy), the schema registry's sources, runtime/run's situ"
+      "doc": "the sources the packages came from, in order, folder:<path>. Read by the boot's origin (a child's deploy), the schema registry's sources, info/extract (a list that documents the sources), runtime/run's situ"
     },
     {
       "name": "store",
       "type": ["null", "string"],
       "default": null,
-      "doc": "the work folder's package store the bundles are linked from. Read by the boot's origin, info/extract (a list that documents the store)"
+      "doc": "the work folder's package store the bundles are linked from. Read by the boot's origin"
     }
   ]
 }
